@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Aegean Tour Provider</title>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 40px;
+            background: linear-gradient(to bottom, #fef7e4,#d0e4ff);
+            color: #333;
+            font-size: 18px;
+        }
+
+        h1 {
+            font-family: 'Segoe UI', serif;
+            font-size: 48px;
+            color: #002366;
+            text-align: center;
+        }
+
+        h2 {
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 36px;
+            color: #004080;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        p {
+            font-size: 18px;
+            max-width: 800px;
+        }
+
+        footer {
+            margin-top: 60px;
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .success {
+            color: green;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 18px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+            width: 140px;
+        }
+
+            button[type="submit"] {
+                background-color: #556B2F;
+                color: white;
+            }
+
+                button[type="submit"][name="action"][value="clear"] {
+                    background-color: #000000;
+                    color: white;
+                }
+
+
+        .form-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-top: 20px;
+            font-size: 20px;
+            color: white;
+        }
+
+        .flash {
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        .danger {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+
+        .success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Aegean Tour Service</h2>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="flash {{category}}">{{ message|safe }}</div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <!-- Form to select input type-->
+    <form method="POST" enctype="multipart/form-data">
+        <label for="input_type">Choose Input Method:</label><br>
+
+        <!-- Radio buttons to select input method -->
+        <input type="radio" id="manual" name="input_type" value="manual" checked>
+        <label for="manual">Manual Input</label><br>
+        <input type="radio" id="file" name="input_type" value="file">
+        <label for="file">Load from File</label><br><br>
+
+        <!-- Manual Input Section -->
+        <div id="manual-input">
+            <label for="hops">Number of Hops:</label><br>
+            <input type="text" id="hops" name="hops" value="{{ hops or '' }}"><br><br>
+
+            <label for="customers">Number of Customers:</label><br>
+            <input type="text" id="customers" name="customers" value="{{ customers or '' }}"><br><br>
+
+            <label for="preferences">Customer Preferences:</label><br>
+            <textarea id="preferences" name="preferences" rows="5" cols="80" placeholder="Example:&#10;0 by-sea, 1 airborne, 2 by-sea&#10;0 by-sea, 2 airborne&#10;...">{{ preferences or '' }}</textarea><br><br>
+
+        </div>
+
+        <!-- File Input Section -->
+        <div id="file-input" style="display: none;">
+            <label for="folder_input">Choose a folder:</label><br>
+            <input type="file" name="folder_input" id="folder_input" webkitdirectory mozdirectory><br><br>
+        </div>
+
+        <div class="form-buttons">
+            <button type="submit">Submit</button>
+        </div>
+
+    </form>
+    <form method="POST" action="{{url_for('clear_data') }}">
+        <div class="form-buttons">
+            <button type="submit" name="action" value="clear" class="btn btn-danger">Clear</button>
+        </div>
+    </form>
+
+
+    <script>
+        // JavaScript to toggle input sections
+        document.querySelector('input[name="input_type"][value="manual"]').addEventListener('change', function () {
+            document.getElementById('manual-input').style.display = 'block';
+            document.getElementById('file-input').style.display = 'none';
+        });
+
+        document.querySelector('input[name="input_type"][value="file"]').addEventListener('change', function () {
+            document.getElementById('manual-input').style.display = 'none';
+            document.getElementById('file-input').style.display = 'block';
+        });
+    </script>
+
+    <br>
+    <hr>
+
+    <!-- Display the results if they exist -->
+    {% if results %}
+    <h2>Itinerary Results:</h2>
+    <ul>
+        {% for result in results %}
+        <li>
+            <strong>Filename:</strong> {{ result.filename }}<br>
+            <!--conditional styling based on itinerary status-->
+            {% if result.itinerary_status == 'valid' %}
+            <strong>Result:</strong>  {{ result.formatted_result }}<br>
+            {% else %}
+            <strong>Result:</strong>  {{ result.formatted_result }}<br>
+            {% endif %}
+            <strong>Time Taken:</strong> {{ result.time_duration_ms }} ms<br><br>
+        </li>
+        {% endfor %}
+    </ul>
+    {% else %}
+    <p>No results found.</p>
+    {% endif %}
+
+
+</body>
+</html>
